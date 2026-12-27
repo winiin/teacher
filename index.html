@@ -63,6 +63,18 @@ h1 em{color:var(--gold);font-weight:400}
 footer{position:relative;z-index:1;text-align:center;padding:0 15px 25px;color:#899588;font:9px Arial,sans-serif;letter-spacing:2.5px}
 @media(max-width:520px){.topline{padding:16px 18px}.flower-wrap{height:250px}.flower{width:205px;height:230px}.card-scene{height:300px}.envelope{height:235px}.letter{height:205px}.envelope.open .letter{transform:translateY(-72px)}.paper{margin-top:20px}.poem{padding:28px 14px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+
+/* New 37-petal bloom and music controls */
+.flower .petal37{opacity:0;transform:scale(.04);transform-box:fill-box;transform-origin:50% 100%}
+.flower.blooming .petal37{animation:petalBloom .95s cubic-bezier(.16,.85,.25,1) forwards}
+@keyframes petalBloom{0%{opacity:0;transform:scale(.04) rotate(-16deg)}65%{opacity:1}100%{opacity:1;transform:scale(1) rotate(0)}}
+.music-player{margin:22px auto 0;max-width:430px}
+.music-btn{border:1px solid rgba(216,189,131,.55);background:rgba(255,255,255,.06);color:#e8d9b6;border-radius:999px;padding:11px 20px;font:11px Arial,sans-serif;letter-spacing:1px;cursor:pointer}
+.music-caption{font:10px Arial,sans-serif;color:#b9c1b4;margin-top:10px;letter-spacing:1px}
+#songFrame{margin-top:12px}
+#songFrame iframe{width:min(100%,390px);height:220px;border:0;border-radius:12px;box-shadow:0 12px 35px #090f0b77}
+@media(max-width:520px){#songFrame iframe{height:205px}}
+
 </style>
 </head>
 <body>
@@ -74,23 +86,22 @@ footer{position:relative;z-index:1;text-align:center;padding:0 15px 25px;color:#
   <h1>Айдос ағайға<br><em>арнайы гүл</em></h1>
   <p class="subtitle">Сізге деген құрмет пен алғысымыздың кішкентай ғана белгісі…</p>
   <div class="flower-wrap">
-    <svg class="flower" viewBox="0 0 230 250" role="img" aria-label="Анимациямен ашылып жатқан гүл">
-      <path class="stem" d="M115 118 C112 158 123 194 116 239" fill="none" stroke="#8fa982" stroke-width="5" stroke-linecap="round"/>
-      <path class="leaf" d="M116 190 C83 160 57 177 73 198 C86 211 105 203 116 190Z" fill="#78916e"/>
-      <path class="leaf" d="M119 215 C146 183 172 193 159 215 C147 229 130 225 119 215Z" fill="#91a47d"/>
-      <g transform="translate(115 103)">
-        <ellipse class="petal p1" cx="0" cy="-38" rx="17" ry="39" fill="#e8a9a0"/>
-        <ellipse class="petal p2" cx="0" cy="-38" rx="17" ry="39" fill="#d98e88" transform="rotate(60)"/>
-        <ellipse class="petal p3" cx="0" cy="-38" rx="17" ry="39" fill="#edb9a9" transform="rotate(120)"/>
-        <ellipse class="petal p4" cx="0" cy="-38" rx="17" ry="39" fill="#d98e88" transform="rotate(180)"/>
-        <ellipse class="petal p5" cx="0" cy="-38" rx="17" ry="39" fill="#e8a9a0" transform="rotate(240)"/>
-        <ellipse class="petal p6" cx="0" cy="-38" rx="17" ry="39" fill="#f0c3ad" transform="rotate(300)"/>
-        <circle cx="0" cy="0" r="15" fill="#e6c47d"/><circle cx="-4" cy="-3" r="2" fill="#8b7045"/><circle cx="5" cy="3" r="2" fill="#8b7045"/><circle cx="4" cy="-5" r="1.5" fill="#8b7045"/>
-      </g>
+    <svg class="flower" id="birthdayFlower" viewBox="0 0 230 250" role="img" aria-label="37 күлтелі гүл">
+      <path d="M115 118 C112 158 123 194 116 239" fill="none" stroke="#8fa982" stroke-width="5" stroke-linecap="round"/>
+      <path d="M116 190 C83 160 57 177 73 198 C86 211 105 203 116 190Z" fill="#78916e"/>
+      <path d="M119 215 C146 183 172 193 159 215 C147 229 130 225 119 215Z" fill="#91a47d"/>
+      <g id="petals" transform="translate(115 105)"></g>
+      <circle cx="115" cy="105" r="13" fill="#e6c47d" stroke="#f5dca2" stroke-width="2"/>
+      <circle cx="111" cy="102" r="2" fill="#8b7045"/><circle cx="119" cy="108" r="2" fill="#8b7045"/><circle cx="120" cy="100" r="1.5" fill="#8b7045"/>
     </svg>
   </div>
-  <button class="btn" onclick="showScreen('card')">Гүлді қабыл алыңыз</button>
-  <div class="hint">✦ Бір рет басыңыз ✦</div>
+  <button class="btn" id="bloomButton" onclick="bloomFlower()">Гүлді ашу</button>
+  <div class="hint">✦ 37 күлте — 37 жасқа ✦</div>
+  <div class="music-player" id="musicPlayer">
+    <button class="music-btn" id="musicButton" onclick="playSong()">♫ Әнді қосу</button>
+    <div id="songFrame"></div>
+    <div class="music-caption">Қайрат Нұртас — «Туған күн»</div>
+  </div>
 </section>
 
 <section class="screen" id="card">
@@ -126,11 +137,12 @@ footer{position:relative;z-index:1;text-align:center;padding:0 15px 25px;color:#
   <div class="kicker">Сізге арнаған жыр жолдары</div>
   <h1><em>Ұстазға</em></h1>
   <div class="poem">
-    <h2>Айдос ағайға</h2>
-    <p>Білім нұрын шашасыз әрбір таңда,<br>Жол көрсетіп келесіз талай жанға.<br>Код әлемін қызық қып танытасыз,<br>Шабыт беріп, қанат бітіріп арманға.</p>
-    <p>Әр сабағыңыз — ізденіске бастар жол,<br>Әр сөзіңіз — көңілдерге жаққан шоқ.<br>Үйреткеніңіз ұмытылмас біздер үшін,<br>Еңбегіңіз жана берсін мәңгі боп.</p>
-    <p>Жасыңызға жас қосылсын қуанышпен,<br>Күніңіз өтсін шаттықпен, тыныштықпен.<br>Денсаулық пен бақ-береке серік болып,<br>Арманыңыз орындалсын табыспен!</p>
-    <p class="last">Ұстаз деген — ұлы есім, биік тұғыр,<br>Мерейіңіз арта берсін жылма-жыл!</p>
+    <h2>Айдос ағайға 37 жас! 🎉</h2>
+    <p>Бүгін ерекше күн келді,<br>Қуанышқа толды ел енді.<br>Айдос ағай, туған күніңіз құтты болсын,<br>Әрбір күніңіз бақытқа толсын!</p>
+    <p>Информатика — сіздің әлеміңіз,<br>Код пен есеп — күнделікті өнеріңіз.<br>Бізге білім беріп, жол көрсеткен,<br>Шәкірттерге шабыт берген өзіңіз!</p>
+    <p>Отыз жеті — жастың жай бір саны,<br>Алда әлі талай биік асулары.<br>Өміріңізде қате шықпасын,<br>Бақ пен табыс ешқашан тоқтамасын!</p>
+    <p>Python-дағы кодтай болсын өміріңіз,<br>Әрқашан дұрыс шықсын шешіміңіз.<br>Жолыңызда тек SUCCESS болсын,<br>Ал көңіліңіз әрдайым EXCELLENT болсын!</p>
+    <p>Денсаулық, бақыт тілейміз,<br>Әрқашан биіктен көрін дейміз!<br>Айдос ағай, 37 жасыңыз құтты болсын,<br>Армандарыңыздың бәрі орындалсын!</p>
   </div>
   <div class="endmark">✦ ✿ ✦</div>
   <h2 style="font-size:clamp(25px,5vw,38px);font-weight:400;margin:0;color:var(--cream)">Туған күніңізбен, Айдос ағай!</h2>
@@ -140,18 +152,49 @@ footer{position:relative;z-index:1;text-align:center;padding:0 15px 25px;color:#
 </main>
 <footer>ІЗГІ НИЕТПЕН · ШӘКІРТТЕРІҢІЗДЕН</footer>
 <script>
+let bloomStarted=false;
 function showScreen(id){
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
-  const next=document.getElementById(id);
-  next.classList.add('active');
+  document.getElementById(id).classList.add('active');
   window.scrollTo({top:0,behavior:'smooth'});
+}
+(function buildThirtySevenPetals(){
+  const group=document.getElementById('petals');
+  const ns='http://www.w3.org/2000/svg';
+  const colors=['#e8a9a0','#d98e88','#edb9a9','#e4a096','#f0c3ad','#d88c86'];
+  for(let i=0;i<37;i++){
+    const petal=document.createElementNS(ns,'ellipse');
+    petal.setAttribute('class','petal37');
+    petal.setAttribute('cx','0');petal.setAttribute('cy','-25');
+    petal.setAttribute('rx',i%3===0?'10':'9');petal.setAttribute('ry',i%4===0?'29':'27');
+    petal.setAttribute('fill',colors[i%colors.length]);
+    petal.setAttribute('transform','rotate('+((360/37)*i)+')');
+    petal.style.animationDelay=(i*24)+'ms';
+    group.appendChild(petal);
+  }
+})();
+function bloomFlower(){
+  if(bloomStarted)return;
+  bloomStarted=true;
+  const flower=document.getElementById('birthdayFlower');
+  flower.classList.add('blooming');
+  const button=document.getElementById('bloomButton');
+  button.textContent='Гүліңіз ашылып келеді…';
+  button.disabled=true;
+  setTimeout(()=>showScreen('card'),2100);
 }
 function openEnvelope(){
   const env=document.getElementById('envelope');
-  if(env.classList.contains('open')) return;
+  if(env.classList.contains('open'))return;
   env.classList.add('open');
   document.getElementById('cardNote').textContent='АШЫҚ ХАТ ІШІНДЕ ЖЫЛЫ ТІЛЕК БАР';
   document.getElementById('toWishes').style.display='inline-block';
+}
+function playSong(){
+  const frame=document.getElementById('songFrame');
+  if(frame.firstElementChild){frame.innerHTML='';document.getElementById('musicButton').textContent='♫ Әнді қосу';return;}
+  frame.innerHTML='<iframe title="Қайрат Нұртас — Туған күн" src="https://www.youtube-nocookie.com/embed/GdUb50KeGg4?autoplay=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>';
+  document.getElementById('musicButton').textContent='Ⅱ Әнді тоқтату';
 }
 document.getElementById('envelope').addEventListener('keydown',e=>{
   if(e.key==='Enter'||e.key===' '){e.preventDefault();openEnvelope();}
