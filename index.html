@@ -23,7 +23,8 @@ h1{font-size:clamp(39px,8vw,72px);font-weight:400;line-height:1.04;margin:0;colo
 h1 em{color:var(--gold);font-weight:400}
 .subtitle{font:14px/1.8 Arial,sans-serif;color:#c2c9bc;max-width:440px;margin:19px auto 0}
 .flower-wrap{height:285px;display:grid;place-items:center;margin:6px auto 4px;position:relative}
-.flower{width:230px;height:250px;overflow:visible;filter:drop-shadow(0 14px 28px #090f0b80)}
+.flower{width:230px;height:250px;overflow:visible;filter:drop-shadow(0 14px 28px #090f0b80);animation:flowerFloat 4s ease-in-out infinite;transform-origin:50% 80%}
+@keyframes flowerFloat{0%,100%{transform:translateY(0) rotate(-1.2deg)}50%{transform:translateY(-12px) rotate(1.2deg)}}
 .flower .petal{transform-box:fill-box;transform-origin:50% 90%;opacity:0;animation:petalOpen 1.4s cubic-bezier(.2,.8,.2,1) forwards}
 .flower .p1{animation-delay:.15s}.flower .p2{animation-delay:.28s}.flower .p3{animation-delay:.41s}.flower .p4{animation-delay:.54s}.flower .p5{animation-delay:.67s}.flower .p6{animation-delay:.8s}
 .flower .stem{stroke-dasharray:160;stroke-dashoffset:160;animation:draw 1.7s .1s ease forwards}
@@ -67,7 +68,9 @@ footer{position:relative;z-index:1;text-align:center;padding:0 15px 25px;color:#
 /* New 37-petal bloom and music controls */
 .flower .petal37{opacity:0;transform:scale(.04);transform-box:fill-box;transform-origin:50% 100%}
 .flower.blooming .petal37{animation:petalBloom .95s cubic-bezier(.16,.85,.25,1) forwards}
-@keyframes petalBloom{0%{opacity:0;transform:scale(.04) rotate(-16deg)}65%{opacity:1}100%{opacity:1;transform:scale(1) rotate(0)}}
+@keyframes petalBloom{0%{opacity:0;transform:scale(.04)}65%{opacity:1}100%{opacity:1;transform:scale(1)}}
+.flower.blooming{animation:flowerFloat 4s ease-in-out infinite,flowerTurn 8s ease-in-out infinite}
+@keyframes flowerTurn{0%,100%{rotate:-1deg}50%{rotate:1deg}}
 .music-player{margin:22px auto 0;max-width:430px}
 .music-btn{border:1px solid rgba(216,189,131,.55);background:rgba(255,255,255,.06);color:#e8d9b6;border-radius:999px;padding:11px 20px;font:11px Arial,sans-serif;letter-spacing:1px;cursor:pointer}
 .music-caption{font:10px Arial,sans-serif;color:#b9c1b4;margin-top:10px;letter-spacing:1px}
@@ -163,14 +166,18 @@ function showScreen(id){
   const ns='http://www.w3.org/2000/svg';
   const colors=['#e8a9a0','#d98e88','#edb9a9','#e4a096','#f0c3ad','#d88c86'];
   for(let i=0;i<37;i++){
+    // Rotation is kept on a parent group so the CSS scale animation
+    // cannot overwrite it. This spreads all 37 petals around the center.
+    const petalGroup=document.createElementNS(ns,'g');
+    petalGroup.setAttribute('transform','rotate('+((360/37)*i)+')');
     const petal=document.createElementNS(ns,'ellipse');
     petal.setAttribute('class','petal37');
     petal.setAttribute('cx','0');petal.setAttribute('cy','-25');
     petal.setAttribute('rx',i%3===0?'10':'9');petal.setAttribute('ry',i%4===0?'29':'27');
     petal.setAttribute('fill',colors[i%colors.length]);
-    petal.setAttribute('transform','rotate('+((360/37)*i)+')');
     petal.style.animationDelay=(i*24)+'ms';
-    group.appendChild(petal);
+    petalGroup.appendChild(petal);
+    group.appendChild(petalGroup);
   }
 })();
 function bloomFlower(){
