@@ -78,6 +78,34 @@ footer{position:relative;z-index:1;text-align:center;padding:0 15px 25px;color:#
 #songFrame iframe{width:min(100%,390px);height:220px;border:0;border-radius:12px;box-shadow:0 12px 35px #090f0b77}
 @media(max-width:520px){#songFrame iframe{height:205px}}
 
+
+/* Final video celebration screen */
+#videoEnd{width:min(100%,850px)}
+.video-celebration{position:relative;isolation:isolate;overflow:hidden;padding:clamp(28px,6vw,58px) 14px 38px;border:1px solid rgba(216,189,131,.3);border-radius:28px;background:
+ radial-gradient(ellipse at 50% 0%,rgba(216,189,131,.24),transparent 38%),
+ radial-gradient(ellipse at 0% 70%,rgba(125,157,121,.2),transparent 42%),
+ radial-gradient(ellipse at 100% 80%,rgba(167,116,91,.18),transparent 42%),
+ linear-gradient(145deg,#24392d 0%,#14221b 55%,#101a15 100%);
+ box-shadow:0 30px 90px rgba(0,0,0,.4),inset 0 0 70px rgba(216,189,131,.06)}
+.video-celebration:before,.video-celebration:after{content:"✦  ✧  ✦  ✧  ✦";position:absolute;z-index:-1;color:rgba(226,202,151,.28);font-size:22px;letter-spacing:18px;white-space:nowrap;pointer-events:none}
+.video-celebration:before{top:18%;left:-8%;transform:rotate(-18deg)}
+.video-celebration:after{bottom:17%;right:-12%;transform:rotate(18deg)}
+.video-heading{position:relative;z-index:1}
+.video-heading h1{font-size:clamp(38px,7vw,65px)}
+.video-frame{position:relative;width:min(100%,390px);margin:30px auto 0;padding:10px;border-radius:22px;background:linear-gradient(135deg,#f0dba8,#a98750 35%,#f3e3bb 65%,#8d7047);box-shadow:0 20px 60px rgba(0,0,0,.48),0 0 45px rgba(216,189,131,.18)}
+.video-frame:before{content:"";position:absolute;inset:4px;border:1px solid rgba(255,250,235,.45);border-radius:18px;pointer-events:none;z-index:2}
+.video-frame video{display:block;width:100%;max-height:68vh;aspect-ratio:4/5;object-fit:contain;background:#0c120f;border-radius:14px}
+.frame-corner{position:absolute;width:22px;height:22px;border-color:#fff0c9;border-style:solid;z-index:3;pointer-events:none}
+.corner-tl{top:2px;left:2px;border-width:2px 0 0 2px;border-radius:12px 0 0}
+.corner-tr{top:2px;right:2px;border-width:2px 2px 0 0;border-radius:0 12px 0 0}
+.video-caption{margin-top:24px;color:#ead8ae;font-size:14px;letter-spacing:2px}
+.video-caption span{color:#d7b875;padding:0 8px}
+.video-small{font:10px Arial,sans-serif;color:#aab7a8;letter-spacing:3px;text-transform:uppercase;margin:12px 0 0}
+.video-orbit{position:absolute;z-index:-1;border:1px solid rgba(226,202,151,.11);border-radius:50%;pointer-events:none}
+.orbit-one{width:540px;height:540px;top:-280px;left:calc(50% - 270px)}
+.orbit-two{width:680px;height:680px;bottom:-500px;left:calc(50% - 340px)}
+@media(max-width:520px){.video-celebration{border-radius:20px;padding:30px 12px}.video-frame{width:min(100%,340px);margin-top:24px}.video-frame video{max-height:62vh}}
+
 </style>
 </head>
 <body>
@@ -150,7 +178,29 @@ footer{position:relative;z-index:1;text-align:center;padding:0 15px 25px;color:#
   <div class="endmark">✦ ✿ ✦</div>
   <h2 style="font-size:clamp(25px,5vw,38px);font-weight:400;margin:0;color:var(--cream)">Туған күніңізбен, Айдос ағай!</h2>
   <p class="subtitle">Сізге деген құрметіміз әрдайым биік.</p>
-  <button class="btn" style="margin-top:25px" onclick="showScreen('intro')">Басынан көру</button>
+  <button class="btn" style="margin-top:25px" onclick="showScreen('videoEnd')">Видеопоздравлениеге өту</button>
+</section>
+
+<section class="screen" id="videoEnd">
+  <div class="video-celebration">
+    <div class="video-orbit orbit-one"></div>
+    <div class="video-orbit orbit-two"></div>
+    <div class="video-heading">
+      <div class="kicker">Ең соңғы тосынсый</div>
+      <h1>Арнайы <em>сізге</em></h1>
+      <p class="subtitle">Бұл құттықтау — сізге деген құрметіміз бен жылы тілегіміздің жалғасы.</p>
+    </div>
+    <div class="video-frame">
+      <div class="frame-corner corner-tl"></div><div class="frame-corner corner-tr"></div>
+      <video id="birthdayVideo" controls playsinline preload="metadata">
+        <source src="birthday-video.mp4" type="video/mp4">
+        Браузеріңіз видеоны ойнатуды қолдамайды.
+      </video>
+    </div>
+    <div class="video-caption"><span>✦</span> Айдос ағайға, 37 жас <span>✦</span></div>
+    <p class="video-small">Ізгі ниетпен · шәкірттеріңізден</p>
+    <button class="btn" style="margin-top:24px" onclick="showScreen('intro')">Басынан көру</button>
+  </div>
 </section>
 </main>
 <footer>ІЗГІ НИЕТПЕН · ШӘКІРТТЕРІҢІЗДЕН</footer>
